@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impletech Prompt Library | Automatización con IA</title>
+    
+    <!-- Tailwind CSS (Via CDN for immediate rendering) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans', sans-serif;
+        }
+        /* Custom Scrollbar for the modal code block */
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        pre::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        pre::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        pre::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 selection:bg-purple-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="terminal" class="text-white w-4 h-4"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+                        Impletech AI
+                    </span>
+                </div>
+                <div class="hidden md:block">
+                    <a href="https://impletech-ai.com" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">
+                        Ir al sitio web &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-purple-500/10 blur-3xl opacity-30 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight">
+                Automatiza tu Negocio <span class="text-purple-400">con IA</span>
+            </h1>
+            <p class="text-xl text-slate-400 max-w-2xl mx-auto mb-8">
+                50 Prompts de ingeniería avanzada para Marketing, Ventas y Operaciones. 
+                Copia, pega y escala.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-xl mx-auto relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg blur opacity-30 group-hover:opacity-50 transition duration-200"></div>
+                <div class="relative flex items-center bg-slate-900 rounded-lg border border-slate-700 shadow-xl">
+                    <i data-lucide="search" class="ml-4 text-slate-500 w-5 h-5"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        placeholder="Buscar prompt (ej: Instagram, Email, Excel...)"
+                        class="w-full bg-transparent border-none focus:outline-none text-white px-4 py-3 placeholder-slate-500"
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar / Categories -->
+        <div class="w-full lg:w-64 flex-shrink-0">
+            <div class="lg:sticky lg:top-24 space-y-1" id="categoryContainer">
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">Categorías</h3>
+                <!-- Categories will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Prompt Grid -->
+        <div class="flex-1">
+            <div id="promptsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Prompts will be injected here by JS -->
+            </div>
+            <div id="noResults" class="hidden col-span-2 text-center py-12 text-slate-500">
+                No se encontraron prompts con esa búsqueda.
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-in-up">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-800 flex justify-between items-start bg-slate-900">
+                <div>
+                    <span id="modalCategory" class="text-xs font-semibold text-purple-400 uppercase tracking-wider"></span>
+                    <h2 id="modalTitle" class="text-2xl font-bold text-white mt-1"></h2>
+                    <p id="modalDescription" class="text-slate-400 text-sm mt-1"></p>
+                </div>
+                <button id="closeModalBtn" class="text-slate-500 hover:text-white p-1 hover:bg-slate-800 rounded transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Code) -->
+            <div class="flex-1 overflow-y-auto p-0 bg-slate-950 relative group">
+                <div class="absolute top-4 right-4 z-10">
+                    <button id="copyBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium shadow-lg transition-all duration-200 bg-purple-600 hover:bg-purple-500 text-white">
+                        <i id="copyIcon" data-lucide="copy" class="w-4 h-4"></i>
+                        <span id="copyText">Copiar Prompt</span>
+                    </button>
+                </div>
+                <pre id="modalCode" class="p-6 text-sm sm:text-base font-mono text-slate-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-900 border-t border-slate-800 text-xs text-slate-500 text-center">
+                Tip: Rellena los espacios en [CORCHETES] con la información de tu negocio.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t border-slate-800 bg-slate-900 mt-12">
+        <div class="max-w-4xl mx-auto px-4 py-12 text-center">
+            <h2 class="text-2xl font-bold text-white mb-4">¿Quieres ir más allá del Copy-Paste?</h2>
+            <p class="text-slate-400 mb-8">
+                Esto es solo el 1% de lo que la IA puede hacer. Aprende a construir los 6 sistemas que automatizarán tu negocio en el Founder's Circle.
+            </p>
+            <a href="https://impletech-ai.com" class="inline-flex items-center gap-2 px-8 py-3 bg-white text-slate-900 rounded-full font-bold hover:bg-purple-50 hover:scale-105 transition-all duration-200">
+                Unirme al Founder's Circle
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </a>
+            <p class="mt-6 text-xs text-slate-600">© 2026 Impletech AI. Todos los derechos reservados.</p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATABASE ---
+        // NOTE: Contains all 50 prompts.
+        const promptsData = [
+            { id: 1, category: "Marketing y Contenido", title: "Generador de Posts", icon: "send", description: "Crea 5 posts listos para publicar con hooks y hashtags.", code: `Actúa como experto en marketing digital para PyMEs mexicanas. Crea 5 posts para [PLATAFORMA: Instagram/LinkedIn/Facebook] sobre [TEMA/PRODUCTO/SERVICIO].\n\nContexto de mi negocio:\n- Industria: [Tu industria]\n- Audiencia objetivo: [Descripción de tu cliente ideal]\n- Tono de marca: [Profesional/Casual/Inspirador]\n\nPara cada post incluye:\n- Hook inicial (primera línea que capte atención)\n- Cuerpo del mensaje (valor, beneficio o historia)\n- Call-to-action claro\n- 3-5 hashtags relevantes para México\n\nFormato: Listos para copy/paste.` },
+            { id: 2, category: "Marketing y Contenido", title: "Calendario Editorial Mensual", icon: "book-open", description: "Plan de 30 días de contenido organizado en tabla.", code: `Crea un calendario editorial de 30 días para mi negocio de [INDUSTRIA/NICHO].\n\nInformación clave:\n- Producto/servicio principal: [Descripción]\n- Audiencia: [Perfil demográfico y psicográfico]\n- Plataformas: [Instagram, TikTok, LinkedIn, etc.]\n- Objetivo: [Awareness/Conversión/Engagement]\n\nPara cada día incluye:\n- Tema/concepto del post\n- Tipo de contenido (video, carrusel, imagen, texto)\n- Objetivo específico\n- Idea de hook/título\n\nOrganízalo en tabla con columnas: Día | Tema | Formato | Objetivo` },
+            { id: 3, category: "Marketing y Contenido", title: "Copywriting de Email", icon: "send", description: "Email persuasivo de 200-300 palabras con estructura probada.", code: `Escribe un email de ventas persuasivo para promover [PRODUCTO/SERVICIO].\n\nDetalles del producto:\n- Qué es: [Descripción breve]\n- Problema que resuelve: [Pain point específico]\n- Precio: [Rango de precio]\n- Beneficio principal: [Resultado que obtiene el cliente]\n\nEstructura del email:\n1. Subject line (3 opciones, máx 50 caracteres)\n2. Apertura (conecta con dolor/deseo)\n3. Presentación del producto (beneficios > características)\n4. Prueba social o garantía\n5. CTA claro y urgente\n6. P.D. con beneficio adicional\n\nTono: Conversacional, directo, sin fluff.\nLongitud: 200-300 palabras máximo.` },
+            { id: 4, category: "Marketing y Contenido", title: "Análisis de Competencia", icon: "bar-chart", description: "Insights accionables y debilidades de tu competencia.", code: `Analiza a mi competidor principal en [INDUSTRIA] y dame insights accionables.\n\nInformación del competidor:\n- Nombre/Website: https://es.wikipedia.org/wiki/Wikiproyecto:Nombres_propios/libro_de_los_nombres/o\n- Su producto/servicio principal: [Descripción]\n- Su audiencia: [A quién le venden]\n\nAnaliza y dame:\n1. Su propuesta de valor única (qué prometen)\n2. Sus fortalezas principales (qué hacen bien)\n3. Sus debilidades evidentes (oportunidades para mí)\n4. Estrategia de contenido (temas, frecuencia, formatos)\n5. Estrategia de precios (si está visible)\n\n**Pregunta final:** Con base en este análisis, ¿qué 3 acciones concretas puedo tomar para diferenciarme y capturar parte de su mercado?` },
+            { id: 5, category: "Marketing y Contenido", title: "Ideas de Contenido Viral", icon: "zap", description: "10 conceptos con potencial viral adaptados al mercado.", code: `Genera 10 ideas de contenido con potencial viral para [INDUSTRIA/NICHO] en [PLATAFORMA].\n\nContexto:\n- Mi audiencia son: [Descripción demográfica]\n- Mis valores de marca: [3-5 valores]\n- Temas que evito: [Si aplica]\n\nPara cada idea incluye:\n- Concepto/título\n- Formato (Reel, TikTok, carrusel, etc.)\n- Hook de los primeros 3 segundos\n- Por qué tiene potencial viral (qué emoción/valor genera)\n\nDame ideas que sean:\n✓ Auténticas (no copiadas de gringos)\n✓ Adaptadas al contexto mexicano\n✓ Fáciles de producir (bajo presupuesto)` },
+            { id: 6, category: "Marketing y Contenido", title: "Optimización de Bio (IG)", icon: "users", description: "3 versiones de biografía optimizadas para conversión.", code: `Optimiza mi bio de [PLATAFORMA] para convertir visitantes en seguidores y clientes.\n\nMi negocio:\n- Qué hago: [Producto/servicio en 1 línea]\n- Para quién: [Cliente ideal]\n- Resultado que prometo: [Beneficio principal]\n- CTA deseado: [Qué quieres que hagan]\n\nCrea 3 versiones de bio con estas características:\n- Máximo 150 caracteres\n- Clara y específica (nada genérico)\n- Incluye emoji relevante\n- CTA al final\n- Optimizada con keywords para búsqueda\n\nVersión A: Directa y funcional\nVersión B: Creativa y memorable\nVersión C: Orientada a conversión inmediata` },
+            { id: 7, category: "Marketing y Contenido", title: "Script Video Ventas (60s)", icon: "activity", description: "Guion minuto a minuto para vender en video.", code: `Escribe un script de video de 60 segundos para vender [PRODUCTO/SERVICIO].\n\nDatos del producto:\n- Qué es: [Descripción]\n- Precio: [Cantidad]\n- Beneficio principal: [Resultado]\n- Objeción común: [Lo que frena la compra]\n\nEstructura del script:\n[0-3 seg] HOOK → Pregunta o afirmación impactante\n[4-15 seg] PROBLEMA → Describe el dolor actual\n[16-30 seg] SOLUCIÓN → Presenta tu producto como la respuesta\n[31-45 seg] PRUEBA → Testimonio breve o dato que valida\n[46-55 seg] CTA → Qué hacer ahora\n[56-60 seg] URGENCIA → Por qué actuar hoy\n\nIncluye indicaciones de [VISUAL: qué mostrar en pantalla]\nEscribe para ser leído en voz alta, natural y conversacional.` },
+            { id: 8, category: "Marketing y Contenido", title: "Manejo de Objeciones", icon: "shield", description: "Manejo persuasivo de las 5 objeciones más comunes.", code: `Crea respuestas persuasivas a las 5 objeciones más comunes que recibo al vender [PRODUCTO/SERVICIO].\n\nMis objeciones típicas:\n1. [Ejemplo: "Está muy caro"]\n2. [Ejemplo: "Necesito pensarlo"]\n3. [Ejemplo: "Ya tengo un proveedor"]\n4. [Tu objeción #4]\n5. [Tu objeción #5]\n\nPara cada objeción dame:\n- Respuesta empática (reconoce la preocupación)\n- Reframe (cambia la perspectiva)\n- Prueba o ejemplo\n- Pregunta de cierre\n\nTono: Consultivo, no agresivo. Queremos resolver dudas, no "vencer" al cliente.` },
+            { id: 9, category: "Marketing y Contenido", title: "Asuntos de Email (Subject)", icon: "send", description: "20 Subject Lines de alto CTR para tus campañas.", code: `Crea 20 líneas de asunto (subject lines) de alto CTR para emails sobre [TEMA/OFERTA].\n\nContexto:\n- Audiencia: [Descripción]\n- Objetivo del email: [Abrir un email/Comprar/Registrarse]\n- Tono de marca: [Profesional/Casual/Urgente]\n\nTipos de subject lines:\n- 5 basados en curiosidad\n- 5 basados en beneficio directo\n- 5 con urgencia/escasez\n- 5 personalizados/conversacionales\n\nRequisitos:\n- Máximo 50 caracteres (optimizado para móvil)\n- Sin SPAM words (gratis, oferta, descuento si no aplica)\n- Específicos, no genéricos` },
+            { id: 10, category: "Marketing y Contenido", title: "Storytelling Personal", icon: "heart", description: "Estructura tu historia para conectar emocionalmente.", code: `Ayúdame a estructurar mi historia de marca personal para conectar emocionalmente con mi audiencia.\n\nMi contexto:\n- Industria: [Tu área]\n- Experiencia: [Años/background]\n- Momento de transformación: [Qué cambió tu vida/carrera]\n- Misión actual: [Qué quieres lograr para otros]\n\nEstructura mi historia en formato de post largo (300-400 palabras) con:\n1. Situación inicial (dónde empezaste)\n2. Conflicto (el problema que enfrentaste)\n3. Punto de quiebre (decisión que cambió todo)\n4. Transformación (qué lograste)\n5. Lección aprendida (insight para tu audiencia)\n6. Conexión (cómo esto se relaciona con tu servicio)\n\nEscríbelo en primera persona, auténtico, vulnerable pero esperanzador.` },
+            
+            { id: 11, category: "Ventas y Atención", title: "Scoring de Leads", icon: "dollar-sign", description: "Sistema de puntos 0-100 para priorizar ventas.", code: `Crea un sistema de scoring de leads para mi negocio de [INDUSTRIA].\n\nMi proceso de venta:\n- Ticket promedio: [Precio]\n- Ciclo de venta: [Días/semanas]\n- Cliente ideal: [Perfil demográfico y firmográfico]\n\nDiseña un scoring de 0-100 puntos con criterios como:\n- Presupuesto disponible (puntos: ___)\n- Urgencia/timeline (puntos: ___)\n- Autoridad de decisión (puntos: ___)\n- Fit con mi ICP (puntos: ___)\n- Engagement previo (puntos: ___)\n\nIncluye:\n- Tabla de scoring completa\n- Qué hacer con leads 80-100 (hot)\n- Qué hacer con leads 50-79 (warm)\n- Qué hacer con leads 0-49 (cold)` },
+            { id: 12, category: "Ventas y Atención", title: "Secuencia Follow-up", icon: "send", description: "3 emails de seguimiento post-reunión.", code: `Escribe una secuencia de 3 emails de seguimiento después de una reunión comercial.\n\nContexto de la reunión:\n- Qué vendí/presenté: [Producto/servicio]\n- Duración típica de decisión: [Días/semanas]\n- Siguiente paso propuesto: [Qué acordamos]\n\nSecuencia:\n**Email 1 (24 horas después):**\n- Agradecimiento + recap de puntos clave\n- Reiteración de valor\n- Confirmar siguiente paso\n- Adjuntar recurso útil\n\n**Email 2 (3-5 días después si no responde):**\n- Check-in sin presión\n- Responder duda común anticipada\n- Compartir caso de éxito relevante\n- CTA suave\n\n**Email 3 (7-10 días después - último intento):**\n- Reconocer que quizá no es buen timing\n- Ofrecer valor sin compromiso\n- Dejar puerta abierta\n- Pregunta de cierre amigable\n\nTono: Profesional pero humano, persistente sin ser fastidioso.` },
+            { id: 13, category: "Ventas y Atención", title: "Respuestas FAQs", icon: "users", description: "10 respuestas estandarizadas para atención.", code: `Crea respuestas estandarizadas a las 10 preguntas más frecuentes sobre [PRODUCTO/SERVICIO].\n\nMis FAQs son:\n1. [Pregunta frecuente 1]\n2. [Pregunta frecuente 2]\n3. [Pregunta frecuente 3]\n... [hasta 10]\n\nPara cada respuesta incluye:\n- Respuesta clara y concisa (2-3 párrafos máx)\n- Tono empático y servicial\n- Link a recurso adicional si aplica\n- Pregunta de seguimiento para continuar conversación\n\nFormato: Listo para copy/paste en WhatsApp, email o chat de website.` },
+            { id: 14, category: "Ventas y Atención", title: "Script Cold Call", icon: "activity", description: "Guion para abrir puertas en llamadas en frío.", code: `Escribe un script de llamada en frío para ofrecer [PRODUCTO/SERVICIO] a [TIPO DE CLIENTE].\n\nInformación clave:\n- Quién soy/empresa: [Nombre y credencial rápida]\n- Qué vendo: [Pitch de 10 segundos]\n- Principal beneficio: [Resultado medible]\n- Objeción #1 anticipada: [Ej: "No tengo tiempo"]\n\nEstructura del script:\n**APERTURA (10 seg):**\n- Saludo + identificación\n- "Llamé porque..." (razón específica, no genérica)\n\n**CALIFICACIÓN (30 seg):**\n- Pregunta si [SITUACIÓN] aplica para ellos\n- Escucha activa\n\n**PROPUESTA (45 seg):**\n- Beneficio principal\n- Diferenciador clave\n- Caso de éxito breve\n\n**CIERRE:**\n- Proponer siguiente paso pequeño (reunión 15 min)\n- Manejar "no tengo tiempo" u otra objeción\n\nIncluye variaciones para:\n- Si contesta directo el tomador de decisión\n- Si contesta recepcionista/asistente` },
+            { id: 15, category: "Ventas y Atención", title: "Propuesta Express", icon: "clipboard", description: "Plantilla de propuesta de 1 página.", code: `Crea una plantilla de propuesta comercial de 1 página para [SERVICIO].\n\nInformación del proyecto:\n- Cliente: [Nombre empresa/industria]\n- Problema identificado: [Pain point específico]\n- Solución propuesta: [Tu servicio]\n- Inversión: [Precio]\n- Timeline: [Duración]\n\nEstructura de la propuesta:\n1. **Entendimiento del Reto** (2-3 líneas)\n2. **Solución Propuesta** (bullets de qué incluye)\n3. **Resultados Esperados** (métricas específicas)\n4. **Inversión & Timeline** (precio + cuánto toma)\n5. **Por Qué Nosotros** (1 diferenciador clave)\n6. **Siguientes Pasos** (qué pasa si firma hoy)\n\nFormato: Directo, sin fluff, orientado a resultados.\nMáximo 1 página / 500 palabras.` },
+            { id: 16, category: "Ventas y Atención", title: "Análisis de Venta", icon: "activity", description: "Prompt para analizar transcripciones de llamadas.", code: `Analiza esta transcripción de llamada de ventas y dame feedback accionable.\n\n[PEGAR TRANSCRIPCIÓN DE LLAMADA O REUNIÓN]\n\nAnaliza:\n1. **Descubrimiento:** ¿Hice suficientes preguntas sobre su situación?\n2. **Escucha activa:** ¿Interrumpí o dejé hablar al prospecto?\n3. **Manejo de objeciones:** ¿Respondí bien las dudas planteadas?\n4. **Cierre:** ¿Fui claro en el siguiente paso?\n5. **Oportunidades perdidas:** ¿Qué debí preguntar o decir?\n\nDame:\n- 3 cosas que hice bien\n- 3 áreas de mejora específicas\n- Script mejorado de los 3 momentos clave que pude optimizar` },
+            { id: 17, category: "Ventas y Atención", title: "Email Re-engagement", icon: "send", description: "Reactiva clientes inactivos.", code: `Escribe un email para reactivar clientes que no compran desde [TIEMPO].\n\nContexto:\n- Última compra: Hace [3/6/12 meses]\n- Producto que compraron: [Nombre]\n- Objetivo: Que vuelvan a comprar o actualizar info\n\nEstructura:\n1. Subject line (3 opciones)\n2. Apertura personal (reconoce su ausencia, nada de culpa)\n3. "¿Qué ha cambiado?" (novedades desde su última compra)\n4. Incentivo exclusivo (descuento/bonus por ser ex-cliente)\n5. CTA de bajo compromiso\n6. P.D. con pregunta de feedback\n\nTono: Amigable, como reencuentro con viejo amigo, no como venta desesperada.` },
+            { id: 18, category: "Ventas y Atención", title: "Cliente Molesto", icon: "shield", description: "3 templates para manejo de crisis.", code: `Crea respuestas profesionales para manejar un cliente insatisfecho que reporta [TIPO DE PROBLEMA].\n\nEl problema:\n- Qué pasó: [Descripción del error/falla]\n- Impacto al cliente: [Qué le afectó]\n- Nuestra responsabilidad: [Qué parte fue nuestro error]\n\nNecesito 3 versiones de respuesta:\n\n**Versión A: Respuesta inmediata (primeras 2 horas)**\n- Reconocimiento del problema\n- Empatía genuina\n- Qué estamos haciendo YA para resolverlo\n- Timeline de actualización\n\n**Versión B: Actualización de progreso (24-48 hrs)**\n- Status actual\n- Acción correctiva tomada\n- Compensación ofrecida (si aplica)\n\n**Versión C: Cierre y seguimiento**\n- Confirmación de resolución\n- Qué implementamos para que no vuelva a pasar\n- Gesto de buena voluntad\n- Solicitud de feedback\n\nTono: Profesional, responsable, sin excusas pero sin sobre-disculparse.` },
+            { id: 19, category: "Ventas y Atención", title: "Elevator Pitch", icon: "briefcase", description: "3 versiones de tu pitch para networking.", code: `Crea un elevator pitch de 30 segundos para [MI NEGOCIO/SERVICIO].\n\nContexto de mi negocio:\n- Qué hago: [Descripción]\n- Para quién: [Cliente ideal]\n- Problema que resuelvo: [Pain point]\n- Diferenciador único: [Qué me hace diferente]\n\nEstructura:\n1. [5 seg] Problema que resuelvo\n2. [10 seg] Cómo lo resuelvo (solución específica)\n3. [10 seg] Resultado/beneficio medible\n4. [5 seg] CTA o pregunta de gancho\n\nDame 3 versiones:\n- Versión A: Para networking casual\n- Versión B: Para presentación a inversionista\n- Versión C: Para prospecto frío\n\nCada versión debe ser natural al hablar (no sonar "leído").` },
+            { id: 20, category: "Ventas y Atención", title: "Upsell Post-Compra", icon: "dollar-sign", description: "Estrategia para aumentar el ticket promedio.", code: `Diseña una estrategia de upsell para clientes que acaban de comprar [PRODUCTO BASE].\n\nProducto base comprado:\n- Qué compraron: [Nombre y precio]\n- Cuándo: [En qué momento del customer journey están]\n\nProductos complementarios disponibles:\n1. [Producto/servicio complementario 1 + precio]\n2. [Producto/servicio complementario 2 + precio]\n3. [Producto/servicio complementario 3 + precio]\n\nCrea:\n**Email de upsell inmediato (post-purchase):**\n- Felicitación por compra\n- "Los que compraron X también necesitan Y"\n- Oferta de bundle con descuento\n- Urgencia (oferta válida 48 hrs)\n\n**Secuencia de nurturing (si no compra):**\n- Email día 7: Caso de uso complementario\n- Email día 14: Testimonio de quien usa ambos productos\n- Email día 30: Last call con mejor oferta\n\nIncluye: Subject lines + cuerpo de emails + CTAs` },
+
+            { id: 21, category: "Operaciones y Productividad", title: "Checklist Operativo", icon: "settings", description: "Estandariza procesos repetitivos.", code: `Crea un checklist paso a paso para [PROCESO REPETITIVO EN MI NEGOCIO].\n\nDescripción del proceso:\n- Qué es: [Ej: Onboarding de nuevo cliente]\n- Frecuencia: [Cuántas veces al mes]\n- Quién lo ejecuta: [Rol]\n- Duración actual: [Tiempo que toma]\n\nPara cada paso del checklist incluye:\n- Acción específica (verbo + objeto)\n- Responsable\n- Tiempo estimado\n- Herramienta/sistema usado\n- Criterio de "done" (cómo sé que está completo)\n\nFormato final: \n- Checklist en tabla\n- Identificar pasos que se pueden automatizar\n- Tiempo total del proceso` },
+            { id: 22, category: "Operaciones y Productividad", title: "Reporte Semanal", icon: "clipboard", description: "Reporte de estatus rápido para alinear al equipo.", code: `Diseña una plantilla de reporte semanal para [ÁREA/DEPARTAMENTO].\n\nContexto:\n- Equipo: [Tamaño y roles]\n- Objetivos clave: [KPIs principales que importan]\n- Audiencia del reporte: [Quién lo lee]\n\nEstructura del reporte:\n**Sección 1: Resumen Ejecutivo (3 bullets)**\n- Logro principal de la semana\n- Reto/bloqueo principal\n- Prioridad para siguiente semana\n\n**Sección 2: Métricas Clave**\n- [Métrica 1]: Objetivo vs Real\n- [Métrica 2]: Objetivo vs Real\n- [Métrica 3]: Objetivo vs Real\n\n**Sección 3: Proyectos en Curso**\n- Proyecto A: % avance, status (verde/amarillo/rojo)\n- Proyecto B: % avance, status\n- Proyecto C: % avance, status\n\n**Sección 4: Necesidades/Recursos**\n- Qué necesito para avanzar más rápido\n\nTiempo de llenado: Máximo 15 minutos por persona.` },
+            { id: 23, category: "Operaciones y Productividad", title: "Automatización IA", icon: "terminal", description: "Identifica qué tareas delegar a la IA.", code: `Identifica qué tareas de mi día a día puedo automatizar con IA o no-code tools.\n\nMi día típico incluye:\n1. [Tarea 1, ej: Responder emails]\n2. [Tarea 2, ej: Generar reportes]\n3. [Tarea 3, ej: Programar reuniones]\n4. [Tarea 4, ej: Actualizar CRM]\n5. [Continúa hasta 10 tareas]\n\nPara cada tarea dame:\n- ✅ o ❌ (¿Se puede automatizar?)\n- Herramienta recomendada (ej: Zapier, ChatGPT, etc)\n- Nivel de dificultad (Fácil/Medio/Difícil)\n- Tiempo ahorrado (horas/semana)\n- Costo de la herramienta (gratis/pago)\n\nAl final, priorízame las 3 automatizaciones más impactantes para empezar.` },
+            { id: 24, category: "Operaciones y Productividad", title: "Crear SOPs", icon: "book-open", description: "Procedimientos Estándar de Operación claros.", code: `Documenta el procedimiento completo para [PROCESO CRÍTICO] en mi negocio.\n\nProceso a documentar:\n- Nombre: [Ej: Cierre de mes contable]\n- Objetivo: [Para qué sirve]\n- Frecuencia: [Cuándo se hace]\n- Tiempo estimado: [Duración]\n\nDocumenta en formato SOP (Standard Operating Procedure):\n1. **Propósito:** Por qué existe este proceso\n2. **Alcance:** A quién/qué afecta\n3. **Responsables:** Quién hace qué\n4. **Prerrequisitos:** Qué se necesita tener listo antes\n5. **Procedimiento paso a paso:** (Numerado, detallado)\n6. **Troubleshooting:** Problemas comunes y cómo resolverlos\n7. **Control de calidad:** Cómo verificar que se hizo bien\n\nEscribe como si le explicaras a alguien nuevo que nunca ha hecho esto.` },
+            { id: 25, category: "Operaciones y Productividad", title: "Matriz Eisenhower", icon: "activity", description: "Prioriza: Hacer, Agendar, Delegar o Eliminar.", code: `Ayúdame a priorizar mi lista de pendientes usando la Matriz de Eisenhower.\n\nMis pendientes de esta semana:\n1. [Tarea 1]\n2. [Tarea 2]\n3. [Tarea 3]\n... [hasta 15 tareas]\n\nClasifica cada tarea en:\n- **Cuadrante 1:** Urgente e Importante (HACER YA)\n- **Cuadrante 2:** No urgente pero Importante (AGENDAR)\n- **Cuadrante 3:** Urgente pero No importante (DELEGAR)\n- **Cuadrante 4:** Ni urgente ni importante (ELIMINAR)\n\nPresenta en tabla con:\n- Tarea\n- Cuadrante\n- Acción recomendada\n- Orden de prioridad (1-15)\n\nAl final: Dame mi Top 3 para empezar hoy.` },
+            { id: 26, category: "Operaciones y Productividad", title: "Agenda de Reunión", icon: "users", description: "Evita meetings eternos.", code: `Crea una agenda estructurada para reunión de [TIPO DE REUNIÓN].\n\nInformación de la reunión:\n- Tema: [Asunto principal]\n- Participantes: [Roles/nombres]\n- Duración: [Tiempo disponible]\n- Objetivo: [Qué decisión/resultado buscamos]\n\nEstructura de agenda:\n**Pre-reunión (compartir 24 hrs antes):**\n- Objetivo de la reunión\n- Decisiones a tomar\n- Preparación requerida de cada participante\n\n**Durante (con tiempos):**\n- [00-05 min] Check-in + contexto\n- [05-15 min] Presentación de situación\n- [15-40 min] Discusión y propuestas\n- [40-50 min] Toma de decisiones\n- [50-60 min] Acción items + responsables\n\n**Post-reunión:**\n- Template de minuta con:\n  * Decisiones tomadas\n  * Acción items (Qué, Quién, Cuándo)\n  * Siguiente pasos\n\nIncluye: Reglas de la reunión (ej: cámaras on, no interrupciones, etc)` },
+            { id: 27, category: "Operaciones y Productividad", title: "Sistema de Tareas", icon: "settings", description: "Organiza el caos con Notion/Trello.", code: `Diseña un sistema simple de gestión de tareas para [MI ROL/NEGOCIO].\n\nMi situación:\n- Cantidad de proyectos simultáneos: [Número]\n- Tamaño de equipo: [Solo yo / X personas]\n- Herramienta que uso: [Notion, Asana, Trello, Excel, etc]\n\nCrea una estructura con:\n1. **Categorías de tareas:**\n   - Por proyecto\n   - Por urgencia\n   - Por tipo (admin, ventas, ops, etc)\n\n2. **Estados posibles:**\n   - Backlog / Por hacer / En progreso / Bloqueado / Done\n\n3. **Información mínima por tarea:**\n   - Campos obligatorios\n   - Campos opcionales\n\n4. **Rutina de revisión:**\n   - Revisión diaria (qué checo)\n   - Revisión semanal (qué actualizo)\n   - Revisión mensual (qué evalúo)\n\n5. **Reglas de oro:**\n   - Cuándo agregar una tarea\n   - Cuándo delegar vs hacer yo\n   - Cuándo decir "no"\n\nDame el sistema en formato template que pueda implementar hoy.` },
+            { id: 28, category: "Operaciones y Productividad", title: "Auditoría de Tiempo", icon: "bar-chart", description: "Descubre dónde se te va el día.", code: `Ayúdame a analizar dónde invierto mi tiempo y optimizar mi semana.\n\nMi semana típica (horas aproximadas):\n- Reuniones: [X horas]\n- Emails: [X horas]\n- Trabajo enfocado: [X horas]\n- Admin/operación: [X horas]\n- Ventas/clientes: [X horas]\n- Imprevistos/apaga fuegos: [X horas]\n- Otro: [Especifica]\n\nAnaliza:\n1. **% de tiempo en cada categoría**\n2. **Tiempo productivo vs reactivo**\n3. **Alineación con objetivos:** ¿Dónde debería invertir MÁS tiempo?\n4. **Quick wins:** 3 cambios que podrían ahorrarme 5+ hrs/semana\n5. **Time blocks recomendados:** Cómo estructurar mi semana ideal\n\nDame una propuesta de semana optimizada con:\n- Bloques de tiempo dedicados (ej: Lunes 9-11am = Trabajo enfocado)\n- Qué eliminar/delegar\n- Qué proteger/aumentar` },
+            { id: 29, category: "Operaciones y Productividad", title: "Brief de Proyecto", icon: "briefcase", description: "Brief inicial para arrancar proyectos.", code: `Crea una plantilla de brief para iniciar proyectos de [TIPO DE PROYECTO].\n\nTipo de proyecto:\n- [Ej: Campaña de marketing, Desarrollo de producto, Implementación de sistema]\n\nLa plantilla debe incluir:\n\n**1. Contexto del Proyecto**\n- Problema a resolver\n- Oportunidad que perseguimos\n- Por qué ahora\n\n**2. Objetivos**\n- Objetivo principal (SMART)\n- Objetivos secundarios\n- KPIs de éxito\n\n**3. Alcance**\n- Qué sí incluye\n- Qué NO incluye (out of scope)\n- Entregables esperados\n\n**4. Stakeholders**\n- Sponsor del proyecto\n- Owner/responsable\n- Equipo involucrado\n- Aprobadores\n\n**5. Recursos**\n- Presupuesto disponible\n- Herramientas/tecnología necesaria\n- Acceso a información/datos\n\n**6. Timeline**\n- Fecha de inicio\n- Hitos clave\n- Fecha de entrega final\n\n**7. Riesgos/Dependencias**\n- Qué podría salir mal\n- De qué/quién dependemos\n\n**8. Criterios de Aceptación**\n- Cómo sabremos que está listo\n- Quién da OK final\n\nFormato: Llenable en 20 minutos, suficientemente detallado para empezar.` },
+            { id: 30, category: "Operaciones y Productividad", title: "Cuellos de Botella", icon: "activity", description: "Diagnostica y destraba procesos lentos.", code: `Identifica los cuellos de botella en mi proceso de [PROCESO CLAVE].\n\nDescripción del proceso actual:\n- Paso 1: [Descripción]\n- Paso 2: [Descripción]\n- Paso 3: [Descripción]\n... [Hasta completar proceso]\n\nPara cada paso dame:\n- Tiempo que toma\n- Quién lo hace\n- Herramienta/sistema usado\n- Dependencias\n\nAnaliza:\n1. **Paso más lento** (bottleneck principal)\n2. **Recursos más saturados** (persona/equipo)\n3. **Pasos redundantes** (que se pueden eliminar)\n4. **Pasos manuales** (que se pueden automatizar)\n\nPropuesta de optimización:\n- Cómo reducir el bottleneck\n- Qué automatizar primero\n- Nuevo flujo propuesto\n- Tiempo ahorrado proyectado\n\nDame el análisis en formato visual (tabla o diagrama de flujo en texto).` },
+
+            { id: 31, category: "Finanzas y Análisis", title: "Flujo de Caja", icon: "dollar-sign", description: "Prevé tu liquidez a 3/6/12 meses.", code: `Crea una proyección de flujo de caja para los próximos [3/6/12 meses].\n\nDatos actuales de mi negocio:\n- Ingresos mensuales promedio: $[Cantidad]\n- Gastos fijos mensuales: $[Cantidad]\n- Gastos variables: $[% de ingresos o cantidad]\n- Cuentas por cobrar actuales: $[Cantidad]\n- Cuentas por pagar actuales: $[Cantidad]\n- Efectivo disponible hoy: $[Cantidad]\n\nSupuestos de crecimiento:\n- Crecimiento mensual esperado: [%]\n- Inversiones planeadas: [Descripción y monto]\n- Cambios estacionales: [Si aplica]\n\nDame:\n1. Tabla mes por mes con:\n   - Ingresos proyectados\n   - Egresos proyectados\n   - Flujo neto\n   - Saldo acumulado\n\n2. Alertas de riesgo (meses con flujo negativo)\n3. Recomendaciones para mantener flujo positivo\n4. Colchón de efectivo recomendado` },
+            { id: 32, category: "Finanzas y Análisis", title: "Punto de Equilibrio", icon: "trending-up", description: "Calcula cuánto vender para no perder.", code: `Calcula el punto de equilibrio de mi negocio de [PRODUCTO/SERVICIO].\n\nDatos de costos:\n- Costos fijos mensuales: $[Cantidad] (renta, sueldos, servicios)\n- Costo variable por unidad: $[Cantidad] (producción, comisiones)\n- Precio de venta por unidad: $[Cantidad]\n\nQuiero saber:\n1. **Unidades a vender** para cubrir costos\n2. **Ingreso mínimo mensual** para no perder\n3. **Margen de contribución** por unidad\n4. **Sensibilidad:** Qué pasa si:\n   - Subo precio 10%\n   - Bajo costo variable 15%\n   - Aumentan costos fijos 20%\n\n5. **Plan de acción:** Recomendaciones para:\n   - Bajar punto de equilibrio\n   - Aumentar margen\n   - Escalar rentablemente\n\nDame números claros y un resumen ejecutivo de 3 bullets.` },
+            { id: 33, category: "Finanzas y Análisis", title: "Rentabilidad por Producto", icon: "bar-chart", description: "Identifica tus productos estrella.", code: `Analiza la rentabilidad de cada producto/servicio que ofrezco.\n\nMis productos/servicios:\n1. [Producto A] - Precio: $X - Costo: $Y - Ventas/mes: Z unidades\n2. [Producto B] - Precio: $X - Costo: $Y - Ventas/mes: Z unidades\n3. [Producto C] - Precio: $X - Costo: $Y - Ventas/mes: Z unidades\n... [Continúa]\n\nPara cada producto dame:\n- Margen bruto ($)\n- Margen bruto (%)\n- Contribución al ingreso total (%)\n- Rentabilidad total mensual ($)\n\nRanking:\n- Ordena por rentabilidad (más rentable a menos)\n- Clasifica en: ⭐ Estrella / 💰 Vaca lechera / 🔧 Ajustar / ❌ Descontinuar\n\nRecomendaciones:\n- Qué productos promover más\n- Qué productos optimizar\n- Qué productos eliminar o replantear` },
+            { id: 34, category: "Finanzas y Análisis", title: "Presupuesto Marketing", icon: "dollar-sign", description: "Distribuye tu inversión inteligentemente.", code: `Crea un presupuesto de marketing para [PERIODO] con $[BUDGET TOTAL] disponible.\n\nMi situación:\n- Objetivo principal: [Awareness/Leads/Ventas]\n- Audiencia: [Descripción]\n- Canales actuales: [Plataformas que uso]\n- CAC actual: $[Costo por adquirir cliente] (si lo sabes)\n- LTV cliente: $[Valor de vida del cliente] (si lo sabes)\n\nDistribuye el presupuesto en:\n1. **Publicidad pagada** (Meta Ads, Google Ads, etc)\n2. **Contenido orgánico** (producción, diseño)\n3. **Herramientas/software** (suscripciones)\n4. **Eventos/networking**\n5. **Colaboraciones/influencers**\n6. **Otros**\n\nPara cada rubro dame:\n- % del presupuesto\n- Monto asignado ($)\n- Resultado esperado (leads, ventas, alcance)\n- KPI a medir\n\nIncluye recomendación de cómo ajustar si veo que algo no funciona.` },
+            { id: 35, category: "Finanzas y Análisis", title: "Análisis de ROI", icon: "trending-up", description: "Evalúa si vale la pena invertir.", code: `Calcula el ROI de invertir en [INVERSIÓN ESPECÍFICA].\n\nDetalles de la inversión:\n- Qué es: [Ej: Nueva herramienta, contratación, campaña]\n- Costo inicial: $[Cantidad]\n- Costo recurrente: $[Cantidad/mes] (si aplica)\n- Beneficio esperado: [Descripción cuantificable]\n\nQuiero saber:\n1. **ROI simple:** (Beneficio - Costo) / Costo × 100\n2. **Payback period:** En cuántos meses recupero la inversión\n3. **Break-even:** A partir de qué punto es rentable\n4. **Análisis de escenarios:**\n   - Escenario optimista (todo sale bien)\n   - Escenario realista (lo más probable)\n   - Escenario pesimista (si sale mal)\n\n5. **Decisión:** ¿Vale la pena invertir? ¿Por qué sí o no?\n\nDame números claros y una recomendación final con fundamento.` },
+            { id: 36, category: "Finanzas y Análisis", title: "Reporte Financiero", icon: "clipboard", description: "Entiende tus números sin dolor de cabeza.", code: `Crea un reporte financiero mensual simple para [MES/AÑO].\n\nDatos del mes:\n- Ingresos totales: $[Cantidad]\n- Gastos totales: $[Cantidad]\n- Utilidad neta: $[Cantidad]\n\nDesglose de gastos:\n- Nómina: $[X]\n- Renta/oficina: $[X]\n- Marketing: $[X]\n- Herramientas/software: $[X]\n- Otros: $[X]\n\nEstructura del reporte:\n**1. Resumen Ejecutivo (3 bullets):**\n- Insight financiero principal\n- Alerta o celebración\n- Acción requerida\n\n**2. Métricas vs Mes Anterior:**\n- Ingresos: [% cambio]\n- Gastos: [% cambio]\n- Utilidad: [% cambio]\n\n**3. Análisis de Categorías:**\n- ¿Qué gasto aumentó más?\n- ¿Dónde puedo optimizar?\n\n**4. Proyección Siguiente Mes:**\n- Ingresos esperados\n- Gastos planeados\n- Utilidad proyectada\n\nEscribe como si le explicaras a alguien sin formación contable.` },
+            { id: 37, category: "Finanzas y Análisis", title: "Pricing Strategy", icon: "dollar-sign", description: "Define el precio óptimo.", code: `Ayúdame a definir el precio óptimo para [PRODUCTO/SERVICIO NUEVO].\n\nDatos del producto:\n- Qué es: [Descripción]\n- Costo de producción/entrega: $[Cantidad]\n- Tiempo invertido: [Horas/días]\n- Valor percibido por cliente: [Alto/Medio/Bajo]\n\nInvestigación de mercado:\n- Competidor 1: $[Precio]\n- Competidor 2: $[Precio]\n- Competidor 3: $[Precio]\n\nMi objetivo:\n- Posicionamiento: [Premium/Medio/Económico]\n- Margen deseado: [% o $]\n\nDame:\n1. **Precio basado en costos** (costo + margen)\n2. **Precio basado en competencia** (market rate)\n3. **Precio basado en valor** (willingness to pay)\n4. **Precio recomendado final** con justificación\n5. **Estrategia de lanzamiento:**\n   - Precio de introducción\n   - Ofertas iniciales\n   - Cuándo/cómo subir precio\n\nIncluye análisis de elasticidad: ¿Qué pasa si subo/bajo 20%?` },
+            { id: 38, category: "Finanzas y Análisis", title: "Dashboard Financiero", icon: "activity", description: "Métricas clave que debes medir.", code: `Diseña un dashboard financiero con las métricas esenciales para [MI TIPO DE NEGOCIO].\n\nTipo de negocio:\n- Modelo: [SaaS, E-commerce, Servicios, etc]\n- Etapa: [Startup, Crecimiento, Maduro]\n\nSelecciona las 8-10 métricas MÁS importantes para rastrear, tales como:\n- MRR/ARR (ingresos recurrentes)\n- CAC (costo de adquirir cliente)\n- LTV (valor de vida del cliente)\n- Churn rate (% de cancelación)\n- Burn rate (velocidad de gasto)\n- Runway (meses de operación disponibles)\n- Cash conversion cycle\n- Gross margin\n- Net profit margin\n- Revenue growth rate\n\nPara cada métrica incluye:\n- Fórmula de cálculo\n- Frecuencia de revisión (diaria/semanal/mensual)\n- Benchmark de industria (si aplica)\n- Red flag (cuándo preocuparse)\n\nEstructura el dashboard para revisión en 10 minutos cada semana.` },
+            { id: 39, category: "Finanzas y Análisis", title: "Márgenes por Canal", icon: "bar-chart", description: "Rentabilidad de Tienda vs Web vs Otros.", code: `Analiza la rentabilidad de cada canal de venta que tengo.\n\nMis canales de venta:\n1. [Canal A, ej: Tienda física] - Ventas: $X/mes - Costos asociados: $Y\n2. [Canal B, ej: E-commerce] - Ventas: $X/mes - Costos asociados: $Y\n3. [Canal C, ej: Distribuidores] - Ventas: $X/mes - Costos asociados: $Y\n\nCostos por canal pueden incluir:\n- Comisiones\n- Gastos operativos\n- Descuentos/promociones\n- Logística/envío\n- Marketing específico del canal\n\nPara cada canal dame:\n- Margen neto ($)\n- Margen neto (%)\n- ROI del canal\n- Volumen vs Rentabilidad (gráfica 2×2)\n\nRecomendaciones:\n- Qué canal duplicar inversión\n- Qué canal optimizar\n- Qué canal considerar cerrar\n\nIncluye análisis: ¿Dónde está el mejor balance entre volumen y margen?` },
+            { id: 40, category: "Finanzas y Análisis", title: "Simulador Escenarios", icon: "terminal", description: "Simula 3 futuros posibles.", code: `Crea un simulador de 3 escenarios financieros para los próximos [6/12 meses].\n\nSituación actual:\n- Ingresos mensuales: $[Cantidad]\n- Gastos mensuales: $[Cantidad]\n- Efectivo disponible: $[Cantidad]\n\nVariables a simular:\n- Crecimiento de ingresos\n- Aumento de gastos\n- Inversiones planeadas\n- Contrataciones\n\n**ESCENARIO 1: Conservador**\n- Crecimiento: [Bajo %]\n- Supuestos: [Describe condiciones]\n- Resultado proyectado\n\n**ESCENARIO 2: Realista**\n- Crecimiento: [Medio %]\n- Supuestos: [Describe condiciones]\n- Resultado proyectado\n\n**ESCENARIO 3: Optimista**\n- Crecimiento: [Alto %]\n- Supuestos: [Describe condiciones]\n- Resultado proyectado\n\nPara cada escenario dame:\n- Flujo de caja mes por mes\n- Punto donde puedo hacer X inversión\n- Riesgos principales\n- Plan de contingencia si las cosas van mal\n\nDame tabla comparativa de los 3 escenarios al final.` },
+
+            { id: 41, category: "Recursos Humanos", title: "Job Description", icon: "users", description: "Descripción atractiva para atraer talento.", code: `Crea una descripción de puesto completa para contratar un [NOMBRE DEL ROL].\n\nContexto de la contratación:\n- Tamaño actual del equipo: [X personas]\n- Por qué necesito este rol: [Problema que resuelve]\n- Reporta a: [Puesto]\n- Presupuesto salarial: $[Rango]\n\nEstructura de la JD:\n\n**1. Resumen del Rol (2-3 líneas)**\n- Para qué existe este puesto\n\n**2. Responsabilidades Principales**\n- 5-7 funciones clave (verbos de acción)\n\n**3. Requisitos Obligatorios**\n- Experiencia mínima\n- Habilidades técnicas\n- Competencias blandas\n\n**4. Nice-to-Have (Deseable)**\n- Experiencia adicional\n- Certificaciones\n- Idiomas\n\n**5. Qué Ofrecemos**\n- Salario/compensación\n- Beneficios\n- Cultura/valores\n\n**6. Proceso de Selección**\n- Cuántas etapas\n- Qué evalúa cada etapa\n- Timeline aproximado\n\nTono: Atractivo pero honesto, específico pero no restrictivo.` },
+            { id: 42, category: "Recursos Humanos", title: "Entrevista", icon: "users", description: "15 preguntas para detectar al mejor candidato.", code: `Crea 15 preguntas de entrevista para evaluar [ROL/PUESTO].\n\nCompetencias clave a evaluar:\n1. [Competencia 1, ej: Resolución de problemas]\n2. [Competencia 2, ej: Trabajo en equipo]\n3. [Competencia 3, ej: Orientación a resultados]\n4. [Competencia 4, ej: Adaptabilidad]\n5. [Competencia 5, ej: Comunicación]\n\nPara cada pregunta incluye:\n- La pregunta (open-ended, no sí/no)\n- Qué estoy evaluando\n- Red flags en la respuesta\n- Respuesta ideal (qué buscar)\n- Pregunta de seguimiento\n\nTipos de preguntas:\n- 5 de experiencia pasada ("Cuéntame de una vez que...")\n- 5 situacionales ("¿Qué harías si...?")\n- 5 de autoconocimiento ("¿Cómo te describes en...?")\n\nIncluye 3 preguntas "killer" que filtran rápido si no es fit.` },
+            { id: 43, category: "Recursos Humanos", title: "Onboarding Plan", icon: "clipboard", description: "Plan de 90 días para nuevos empleados.", code: `Diseña un plan de onboarding de [30/60/90 días] para [NUEVO ROL].\n\nInformación del puesto:\n- Rol: [Título]\n- Área: [Departamento]\n- Complejidad: [Alta/Media/Baja]\n\nEstructura del onboarding:\n\n**PRIMEROS 30 DÍAS: Aprender**\n- Semana 1: [Actividades y objetivos]\n- Semana 2: [Actividades y objetivos]\n- Semana 3: [Actividades y objetivos]\n- Semana 4: [Actividades y objetivos]\n\n**DÍAS 31-60: Contribuir**\n- Proyectos asignados\n- Métricas a alcanzar\n- Autonomía progresiva\n\n**DÍAS 61-90: Dominar**\n- Responsabilidades completas\n- Evaluación de desempeño\n- Plan de desarrollo\n\nPara cada etapa incluye:\n- Objetivos específicos\n- Recursos/capacitación necesaria\n- Quién es responsable de qué\n- Checkpoints de evaluación\n\nAl final: Checklist de "onboarding exitoso" (criterios de éxito).` },
+            { id: 44, category: "Recursos Humanos", title: "Feedback Desempeño", icon: "activity", description: "Guion para retroalimentación constructiva.", code: `Prepara un feedback de desempeño para [NOMBRE/ROL] del periodo [TRIMESTRE/SEMESTRE].\n\nDatos del colaborador:\n- Rol: [Título]\n- Tiempo en la empresa: [Meses/años]\n- Objetivos del periodo: [Listar 3-5 objetivos]\n\nEstructura del feedback:\n\n**1. Fortalezas (3-5 puntos)**\n- Qué hace excepcionalmente bien\n- Ejemplos específicos con impacto\n\n**2. Áreas de Mejora (2-3 puntos)**\n- Qué necesita desarrollar\n- Ejemplos específicos sin culpar\n\n**3. Logros del Periodo**\n- Objetivos cumplidos\n- Contribuciones destacadas\n\n**4. Objetivos para Siguiente Periodo**\n- 3-5 objetivos SMART\n- Recursos/apoyo necesario\n\n**5. Plan de Desarrollo**\n- Capacitación recomendada\n- Proyectos para crecer\n- Mentoría/coaching\n\n**6. Conversación de Carrera**\n- Aspiraciones del colaborador\n- Oportunidades en la empresa\n\nTono: Constructivo, balanceado (positivo + desarrollo), enfocado en crecimiento.` },
+            { id: 45, category: "Recursos Humanos", title: "Plan Desarrollo (PDI)", icon: "trending-up", description: "Mapa de crecimiento para retener talento.", code: `Crea un Plan de Desarrollo Individual para [NOMBRE/ROL] enfocado en [OBJETIVO DE DESARROLLO].\n\nSituación actual:\n- Fortalezas: [Listar]\n- Áreas de mejora: [Listar]\n- Aspiración de carrera: [A dónde quiere llegar]\n\nEstructura del PDI:\n\n**1. Objetivo de Desarrollo (6-12 meses)**\n- Qué habilidad/competencia queremos desarrollar\n- Por qué es importante (para él/ella y para la empresa)\n- Cómo se verá el éxito (métricas/evidencia)\n\n**2. Gap Analysis**\n- Nivel actual (1-5)\n- Nivel deseado (1-5)\n- Qué falta para cerrar la brecha\n\n**3. Acciones de Desarrollo**\n- Capacitación formal (cursos, certificaciones)\n- Aprendizaje experiencial (proyectos, stretch assignments)\n- Mentorship/coaching\n- Auto-estudio (libros, recursos)\n\n**4. Timeline y Milestones**\n- Mes 3: [Hito esperado]\n- Mes 6: [Hito esperado]\n- Mes 12: [Hito esperado]\n\n**5. Recursos y Soporte**\n- Presupuesto disponible\n- Tiempo asignado\n- Quién apoya/mentoriza\n\n**6. Checkpoints de Seguimiento**\n- Cada cuándo revisamos progreso\n- Cómo ajustamos si es necesario\n\nFormato: Documento vivo, revisable cada trimestre.` },
+            { id: 46, category: "Recursos Humanos", title: "Clima Laboral", icon: "heart", description: "Mide la satisfacción de tu equipo.", code: `Diseña una encuesta de clima laboral de [X preguntas] para equipo de [TAMAÑO/ÁREA].\n\nObjetivo de la encuesta:\n- Qué quiero medir: [Satisfacción, engagement, cultura, etc]\n- Confidencialidad: [Anónima o identificada]\n\nDimensiones a evaluar:\n1. Satisfacción general\n2. Liderazgo y gestión\n3. Comunicación interna\n4. Crecimiento y desarrollo\n5. Balance vida-trabajo\n6. Reconocimiento\n7. Herramientas y recursos\n8. Cultura y valores\n\nPara cada dimensión:\n- 2-3 preguntas específicas\n- Escala Likert (1-5: Muy en desacuerdo a Muy de acuerdo)\n- 1 pregunta abierta para comentarios\n\nAl final:\n- Pregunta NPS: "¿Recomendarías trabajar aquí? (0-10)"\n- Pregunta abierta: "¿Qué cambiarías si pudieras?"\n\nIncluye:\n- Introducción (por qué hacemos esto, confidencialidad)\n- Instrucciones claras\n- Tiempo estimado (máx 10 min)\n- Agradecimiento y siguiente paso` },
+            { id: 47, category: "Recursos Humanos", title: "Trabajo Remoto", icon: "briefcase", description: "Políticas claras para trabajo híbrido.", code: `Redacta una política clara de trabajo [remoto/híbrido] para mi equipo.\n\nContexto de la empresa:\n- Tamaño: [# de empleados]\n- Industria: [Sector]\n- Modalidad actual: [100% remoto, híbrido, oficina]\n- Por qué necesitamos la política: [Razón]\n\nEstructura de la política:\n\n**1. Alcance**\n- A quién aplica\n- A quién no aplica (si hay excepciones)\n\n**2. Modalidades Disponibles**\n- Remoto 100%\n- Híbrido (X días oficina, Y días casa)\n- Flexible\n\n**3. Requisitos para Aplicar**\n- Antigüedad mínima\n- Desempeño mínimo\n- Tipo de rol elegible\n\n**4. Expectativas Claras**\n- Horario de disponibilidad\n- Herramientas obligatorias (Zoom, Slack, etc)\n- Frecuencia de comunicación\n- Entregas y accountability\n\n**5. Espacios y Equipamiento**\n- Qué provee la empresa\n- Qué es responsabilidad del empleado\n\n**6. Reuniones y Sincronización**\n- Días obligatorios en oficina (si aplica)\n- Reuniones de equipo\n- 1-a-1s\n\n**7. Seguridad y Confidencialidad**\n- Manejo de información sensible\n- Uso de VPN, encriptación, etc\n\n**8. Evaluación y Ajustes**\n- Periodo de prueba\n- Cómo se evalúa si funciona\n- Reversibilidad\n\nTono: Claro, específico, equilibrado (beneficios + responsabilidades).` },
+            { id: 48, category: "Recursos Humanos", title: "Offboarding", icon: "settings", description: "Checklist para salidas profesionales.", code: `Diseña un proceso de offboarding profesional para cuando [TIPO DE SALIDA: Renuncia/Despido/Fin de contrato].\n\nTipo de salida:\n- [Voluntaria/Involuntaria]\n- Rol del saliente: [Puesto]\n- Criticidad: [Alto impacto/Medio/Bajo]\n\nChecklist de offboarding:\n\n**ANTES DEL ÚLTIMO DÍA:**\n\n**1. Comunicación**\n- Quién comunica al equipo (cuándo y cómo)\n- Qué se comparte externamente (clientes, socios)\n\n**2. Transferencia de Conocimiento**\n- Documentación de procesos\n- Handover a reemplazo o equipo\n- Reuniones de transición\n\n**3. Devolución de Activos**\n- Laptop, celular, llaves, tarjetas\n- Cuentas y accesos (Google, software, etc)\n\n**4. Temas Administrativos**\n- Finiquito/liquidación\n- Beneficios (seguro, vales, etc)\n- Referencias laborales (política)\n\n**ÚLTIMO DÍA:**\n\n**5. Entrevista de Salida**\n- Preguntas estructuradas\n- Qué aprendió\n- Qué mejoraría\n- Por qué se va (si es voluntario)\n\n**6. Cierre Formal**\n- Agradecimiento\n- Contacto futuro (LinkedIn, etc)\n\n**POST-SALIDA:**\n\n**7. Comunicación Interna**\n- Redistribución de responsabilidades\n- Plan de backfill\n\n**8. Análisis**\n- Lecciones aprendidas\n- Ajustes al rol o proceso\n\nIncluye templates de emails y checklist descargable.` },
+            { id: 49, category: "Recursos Humanos", title: "Reconocimiento", icon: "heart", description: "Motiva a tu equipo con bajo presupuesto.", code: `Diseña un programa de reconocimiento para motivar a mi equipo de [TAMAÑO/ÁREA].\n\nContexto:\n- Presupuesto disponible: $[Cantidad/mes o año]\n- Cultura actual: [Formal/Informal]\n- Qué quiero reforzar: [Valores, comportamientos, resultados]\n\nEstructura del programa:\n\n**1. Tipos de Reconocimiento**\n\n**A) Reconocimiento Formal:**\n- Empleado del mes/trimestre\n- Premios anuales\n- Bonos de desempeño\n\n**B) Reconocimiento Informal:**\n- Shout-outs públicos (Slack, all-hands)\n- Thank you notes\n- Celebraciones pequeñas\n\n**C) Reconocimiento Monetario:**\n- Bonos\n- Gift cards\n- Aumento salarial por mérito\n\n**D) Reconocimiento No-Monetario:**\n- Día libre extra\n- Proyecto especial\n- Desarrollo profesional\n\n**2. Criterios Claros**\n- Qué comportamientos/resultados califican\n- Cómo se nominan candidatos\n- Quién decide\n\n**3. Frecuencia**\n- Reconocimientos diarios/semanales\n- Reconocimientos mensuales\n- Reconocimientos anuales\n\n**4. Comunicación**\n- Cómo se anuncia\n- Visibilidad (público vs privado)\n\n**5. Implementación**\n- Responsable del programa\n- Presupuesto asignado\n- Inicio del programa\n\nIncluye ejemplos de mensajes de reconocimiento listos para usar.` },
+            { id: 50, category: "Recursos Humanos", title: "Retención (Stay Interview)", icon: "shield", description: "Prevén la fuga de empleados clave.", code: `Prepara preguntas para "stay interview" con [NOMBRE/ROL] - empleado clave que quiero retener.\n\nContexto:\n- Rol: [Puesto]\n- Tiempo en empresa: [Antigüedad]\n- Por qué es clave: [Impacto/contribución]\n- Riesgo de fuga: [Alto/Medio/Bajo]\n\nObjetivo del stay interview:\n- Entender qué lo mantiene en la empresa\n- Identificar factores de riesgo de salida\n- Co-crear plan para su satisfacción\n\nPreguntas estructuradas:\n\n**1. Satisfacción Actual**\n- ¿Qué es lo que más disfrutas de tu trabajo actual?\n- En una escala de 1-10, ¿qué tan satisfecho estás? ¿Por qué?\n- ¿Qué te hace levantarte con ganas de trabajar?\n\n**2. Factores de Retención**\n- ¿Qué te haría considerar irte a otra empresa?\n- Si pudieras cambiar una cosa de tu trabajo, ¿qué sería?\n- ¿Qué te mantiene aquí vs irte a otro lado?\n\n**3. Desarrollo y Crecimiento**\n- ¿Te sientes retado y aprendiendo?\n- ¿Dónde te ves en 1-2 años (aquí o en general)?\n- ¿Qué necesitas para alcanzar tus metas?\n\n**4. Relaciones y Cultura**\n- ¿Cómo te sientes con tu equipo y liderazgo?\n- ¿Te sientes valorado?\n- ¿Algo que podríamos hacer mejor como empresa?\n\n**5. Compensación y Beneficios**\n- ¿Sientes que tu compensación es justa?\n- ¿Qué beneficio adicional valorarías más?\n\n**6. Compromiso Mutuo**\n- ¿Qué puedo hacer yo (como líder) para apoyarte mejor?\n- ¿Qué necesitas de mí o la empresa para quedarte a largo plazo?\n\n**Cierre:**\n- Resumir acuerdos\n- Definir acciones concretas\n- Agendar seguimiento\n\nTono: Conversacional, genuino, no defensivo. Escuchar > hablar.` }
+        ];
+
+        const categories = ["Todas", "Marketing y Contenido", "Ventas y Atención", "Operaciones y Productividad", "Finanzas y Análisis", "Recursos Humanos"];
+        
+        // --- STATE ---
+        let selectedCategory = "Todas";
+        let searchQuery = "";
+
+        // --- DOM ELEMENTS ---
+        const categoryContainer = document.getElementById('categoryContainer');
+        const promptsGrid = document.getElementById('promptsGrid');
+        const noResults = document.getElementById('noResults');
+        const searchInput = document.getElementById('searchInput');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // --- INITIAL RENDER ---
+        lucide.createIcons();
+        renderCategories();
+        renderPrompts();
+
+        // --- FUNCTIONS ---
+
+        function renderCategories() {
+            categoryContainer.innerHTML = '<h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">Categorías</h3>';
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.textContent = cat;
+                const isActive = selectedCategory === cat;
+                btn.className = `w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                    isActive 
+                    ? 'bg-purple-500/10 text-purple-400 border-l-2 border-purple-500' 
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`;
+                btn.onclick = () => {
+                    selectedCategory = cat;
+                    renderCategories();
+                    renderPrompts();
+                };
+                categoryContainer.appendChild(btn);
+            });
+        }
+
+        function renderPrompts() {
+            promptsGrid.innerHTML = '';
+            
+            const filtered = promptsData.filter(p => {
+                const matchesCat = selectedCategory === "Todas" || p.category === selectedCategory;
+                const matchesSearch = p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      p.description.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                filtered.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 cursor-pointer group relative overflow-hidden";
+                    card.onclick = () => openModal(p);
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="p-2 bg-slate-800 rounded-lg text-purple-400 group-hover:text-white group-hover:bg-purple-600 transition-colors duration-300">
+                                <i data-lucide="${p.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium text-slate-500 border border-slate-700 px-2 py-1 rounded-full">
+                                ${p.category.split(' ')[0]}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
+                            ${p.title}
+                        </h3>
+                        <p class="text-sm text-slate-400 line-clamp-2 mb-4">
+                            ${p.description}
+                        </p>
+                        <div class="flex items-center text-xs text-purple-400 font-medium mt-auto">
+                            Ver Prompt <i data-lucide="chevron-right" class="ml-1 w-3 h-3"></i>
+                        </div>
+                    `;
+                    promptsGrid.appendChild(card);
+                });
+                lucide.createIcons();
+            }
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal(prompt) {
+            document.getElementById('modalCategory').textContent = prompt.category;
+            document.getElementById('modalTitle').textContent = prompt.title;
+            document.getElementById('modalDescription').textContent = prompt.description;
+            document.getElementById('modalCode').textContent = prompt.code;
+            
+            // Reset copy button
+            document.getElementById('copyText').textContent = 'Copiar Prompt';
+            document.getElementById('copyIcon').setAttribute('data-lucide', 'copy');
+            copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium shadow-lg transition-all duration-200 bg-purple-600 hover:bg-purple-500 text-white";
+            
+            // Store current code for copy
+            copyBtn.onclick = () => copyToClipboard(prompt.code);
+
+            modalOverlay.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        closeModalBtn.onclick = () => {
+            modalOverlay.classList.add('hidden');
+        };
+
+        modalOverlay.onclick = (e) => {
+            if (e.target === modalOverlay) modalOverlay.classList.add('hidden');
+        };
+
+        // --- SEARCH LOGIC ---
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderPrompts();
+        });
+
+        // --- COPY LOGIC ---
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btnText = document.getElementById('copyText');
+                const btnIcon = document.getElementById('copyIcon');
+                
+                btnText.textContent = '¡Copiado!';
+                btnIcon.setAttribute('data-lucide', 'check');
+                copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium shadow-lg transition-all duration-200 bg-green-500 text-white";
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    btnText.textContent = 'Copiar Prompt';
+                    btnIcon.setAttribute('data-lucide', 'copy');
+                    copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium shadow-lg transition-all duration-200 bg-purple-600 hover:bg-purple-500 text-white";
+                    lucide.createIcons();
+                }, 2000);
+            });
+        }
+
+    </script>
+</body>
+</html>
